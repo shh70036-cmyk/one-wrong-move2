@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ONE WRONG MOVE — a Start Coding Club game</title>
+  <meta name="description" content="A first-person precision obstacle course inside the Start Coding Club build pipeline." />
+  <link rel="icon" type="image/png" href="assets/logo-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Montserrat:wght@500;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <canvas id="game"></canvas>
+
+  <div id="ui">
+    <!-- ============ LOADING ============ -->
+    <section id="screen-loading" class="screen active">
+      <div class="loading-box">
+        <img class="brand-logo" src="assets/logo-white.png" alt="Start Coding Club" data-fallback="Start Coding Club" />
+        <div class="bar"><div class="bar-fill" id="load-fill"></div></div>
+        <p class="mono dim" id="load-text">npm install machine --save</p>
+      </div>
+    </section>
+
+    <!-- ============ MOBILE BLOCK ============ -->
+    <section id="screen-mobile" class="screen">
+      <div class="panel center">
+        <img class="brand-icon" src="assets/logo-icon.png" alt="" data-fallback="SCC" />
+        <h2>Best played on a computer with a mouse.</h2>
+        <p class="mono dim">// ONE WRONG MOVE needs a keyboard, a mouse and a steady hand.</p>
+      </div>
+    </section>
+
+    <!-- ============ TITLE ============ -->
+    <section id="screen-title" class="screen">
+      <div class="title-wrap">
+        <img class="brand-logo big" src="assets/logo-white.png" alt="Start Coding Club" data-fallback="Start Coding Club" />
+        <h1 class="game-title" data-text="ONE WRONG MOVE">ONE WRONG MOVE</h1>
+        <p class="mono tagline">// a first-person precision run through the build pipeline</p>
+        <nav class="menu">
+          <button data-action="play" class="btn primary">Play</button>
+          <button data-action="levels" class="btn">Level Select</button>
+          <button data-action="settings" class="btn">Settings</button>
+          <button data-action="credits" class="btn">Credits</button>
+        </nav>
+      </div>
+      <footer class="mono dim foot">v1.0 · 6 stages · no music, only machines</footer>
+    </section>
+
+    <!-- ============ LEVEL SELECT ============ -->
+    <section id="screen-levels" class="screen">
+      <div class="panel wide">
+        <h2>Level Select</h2>
+        <p class="mono dim">// finish a stage to unlock the next one</p>
+        <div class="cards" id="level-cards"></div>
+        <button data-action="back" class="btn">Back</button>
+      </div>
+    </section>
+
+    <!-- ============ SETTINGS ============ -->
+    <section id="screen-settings" class="screen">
+      <div class="panel">
+        <h2>Settings</h2>
+        <label class="row">
+          <span>Mouse sensitivity</span>
+          <input type="range" id="set-sens" min="0.2" max="3" step="0.05" />
+          <output class="mono" id="out-sens"></output>
+        </label>
+        <label class="row">
+          <span>Field of view</span>
+          <input type="range" id="set-fov" min="70" max="110" step="1" />
+          <output class="mono" id="out-fov"></output>
+        </label>
+        <label class="row">
+          <span>Volume</span>
+          <input type="range" id="set-vol" min="0" max="1" step="0.01" />
+          <output class="mono" id="out-vol"></output>
+        </label>
+        <label class="row check">
+          <span>Invert mouse Y</span>
+          <input type="checkbox" id="set-invert" />
+        </label>
+        <label class="row check">
+          <span>Show timer</span>
+          <input type="checkbox" id="set-timer" />
+        </label>
+        <label class="row check">
+          <span>Show FPS</span>
+          <input type="checkbox" id="set-fps" />
+        </label>
+        <label class="row check">
+          <span>Auto-sprint</span>
+          <input type="checkbox" id="set-autosprint" />
+        </label>
+        <label class="row check">
+          <span>Graphics</span>
+          <select id="set-quality" class="select">
+            <option value="auto">Auto (adapts to your PC)</option>
+            <option value="high">High</option>
+            <option value="medium">Medium (balanced)</option>
+            <option value="low">Low (max FPS)</option>
+          </select>
+        </label>
+        <div class="settings-actions">
+          <button data-action="back" class="btn primary">Back</button>
+          <button id="btn-reset" class="btn danger-btn" type="button">Reset progress</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ CREDITS ============ -->
+    <section id="screen-credits" class="screen">
+      <div class="panel center">
+        <img class="brand-logo" src="assets/logo-white.png" alt="Start Coding Club" data-fallback="Start Coding Club" />
+        <h2>ONE WRONG MOVE</h2>
+        <p class="mono">Made for Start Coding Club</p>
+        <p class="mono dim">Game design, code &amp; level design — built with AI pair-programming</p>
+        <p class="mono dim">6 stages · 14 machine types · 120 Hz first-person controller</p>
+        <p class="mono dim">Three.js · Web Audio API (every sound made from noise) · Montserrat · JetBrains Mono</p>
+        <p class="mono dim">// no music. no characters. only machines.</p>
+        <button data-action="back" class="btn primary">Back</button>
+      </div>
+    </section>
+
+    <!-- ============ PAUSE ============ -->
+    <section id="screen-pause" class="screen dimbg">
+      <div class="panel">
+        <h2>Paused</h2>
+        <p class="mono dim">// process suspended (SIGSTOP)</p>
+        <nav class="menu">
+          <button data-action="resume" class="btn primary">Resume</button>
+          <button data-action="restart-cp" class="btn">Restart from checkpoint</button>
+          <button data-action="restart-level" class="btn">Restart stage</button>
+          <button data-action="settings" class="btn">Settings</button>
+          <button data-action="quit" class="btn">Quit to title</button>
+        </nav>
+      </div>
+    </section>
+
+    <!-- ============ LEVEL COMPLETE ============ -->
+    <section id="screen-complete" class="screen dimbg">
+      <div class="panel center">
+        <p class="mono ok">✓ build succeeded</p>
+        <h2 id="complete-title">Stage cleared</h2>
+        <div class="stats">
+          <div><span class="mono dim">net time</span><b id="complete-time">00:00.00</b></div>
+          <div><span class="mono dim">bytes</span><b id="complete-coins">0/0</b></div>
+          <div><span class="mono dim">deaths</span><b id="complete-deaths">0</b></div>
+          <div><span class="mono dim">best</span><b id="complete-best">—</b></div>
+        </div>
+        <div class="medal-row" id="complete-medal"></div>
+        <p class="mono dim" id="complete-targets"></p>
+        <p class="mono dim" id="complete-quip"></p>
+        <nav class="menu row-menu">
+          <button data-action="next" class="btn primary" id="btn-next">Next stage</button>
+          <button data-action="restart-level" class="btn">Retry</button>
+          <button data-action="quit" class="btn">Title</button>
+        </nav>
+      </div>
+    </section>
+
+    <!-- ============ FINAL WIN ============ -->
+    <section id="screen-win" class="screen win">
+      <div class="win-wrap">
+        <img class="brand-logo big" src="assets/logo-white.png" alt="Start Coding Club" data-fallback="Start Coding Club" />
+        <p class="mono ok win-pre">$ git push origin production<br />✓ 6/6 stages compiled · build passing</p>
+        <h1 class="win-title" data-text="Deployed to production.">Deployed to production.</h1>
+        <p class="win-sub mono">0 errors. <span class="dim">(for now)</span></p>
+        <div class="stats">
+          <div><span class="mono dim">total time</span><b id="win-time">00:00.00</b></div>
+          <div><span class="mono dim">total deaths</span><b id="win-deaths">0</b></div>
+          <div><span class="mono dim">medals</span><b id="win-medals">—</b></div>
+        </div>
+        <div class="win-medals" id="win-medal-list"></div>
+        <nav class="menu row-menu">
+          <button data-action="levels" class="btn primary">Level Select</button>
+          <button data-action="quit" class="btn">Title</button>
+        </nav>
+        <p class="mono dim win-made">Made for Start Coding Club · no music · no characters · only machines</p>
+      </div>
+    </section>
+
+    <!-- ============ HUD ============ -->
+    <section id="hud" class="hud">
+      <div class="hud-tl mono">
+        <div class="hud-stage" id="hud-stage">stage_00.test_chamber</div>
+        <div class="hud-time" id="hud-time">00:00.00</div>
+        <div class="hud-row">
+          <div class="hud-deaths"><span class="x">✗</span> <span id="hud-deaths">0</span> <span class="dim">deaths</span></div>
+          <div class="hud-coins"><span class="coin-dot">◆</span> <span id="hud-coins">0/0</span> <span class="hud-streak" id="hud-streak"></span></div>
+        </div>
+        <div class="hud-flood" id="hud-flood"></div>
+        <div class="hud-deploy" id="hud-deploy"></div>
+      </div>
+      <div class="hud-tr mono">
+        <div class="hud-fps" id="hud-fps">60 FPS</div>
+      </div>
+      <div class="crosshair" id="crosshair"></div>
+      <div class="hud-dash mono" id="hud-dash">
+        <div class="dash-bar"><div class="dash-fill" id="dash-fill"></div></div>
+        <span class="dash-label" id="dash-label">DASH READY [E/RMB]</span>
+      </div>
+      <div class="toast mono" id="toast"></div>
+      <div class="intro" id="intro">
+        <div class="intro-stage mono" id="intro-stage">STAGE 00</div>
+        <div class="intro-name" id="intro-name">Test Chamber</div>
+        <div class="intro-sub mono" id="intro-sub">unit_tests.run()</div>
+      </div>
+      <div class="hud-bl mono dim" id="hud-hint">ESC pause · R respawn · F1 debug</div>
+    </section>
+
+    <!-- ============ DEATH OVERLAY ============ -->
+    <section id="death" class="death">
+      <div class="death-msg mono" id="death-msg" data-text="Build failed.">Build failed.</div>
+      <div class="death-sub mono">rolling back to last checkpoint…</div>
+    </section>
+
+    <!-- ============ DEBUG ============ -->
+    <pre id="debug" class="debug mono"></pre>
+  </div>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
